@@ -76,9 +76,22 @@ The frontend is a standalone React application:
 
 ```bash
 cd frontend/questopix-app
+
+# Create environment configuration file
+cp .env.local.example .env.local
+
 npm install
 npm run dev
 ```
+
+**Environment Variables:**
+
+The frontend requires a `.env.local` file with the following configuration:
+- `VITE_AUTH_AUTHORITY_CLIENT_ID` - Keycloak client ID (default: `questopix-frontend`)
+- `VITE_AUTH_AUTHORITY_URL` - Keycloak server URL (default: `http://localhost:8080`)
+- `VITE_API_BASE_URL` - Backend API URL (default: `http://localhost:8081/questopix/api`)
+
+See `.env.local.example` for a complete template.
 
 ### Access Points
 
