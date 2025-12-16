@@ -148,6 +148,8 @@ const Editor = ({ gameEntity }: EditorProps) => {
           description={gameDraft.description ?? ""}
           image={gameDraft.coverImage ?? undefined}
           expectedDuration={gameDraft.expectedDuration ?? undefined}
+          mentalDifficulty={gameDraft.mentalDifficulty ?? null}
+          physicalDifficulty={gameDraft.physicalDifficulty ?? null}
           onSave={(patch) => handleGamePatch(patch)}
           onSubmit={handleSubmit}
         />

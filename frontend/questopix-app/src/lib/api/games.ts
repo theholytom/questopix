@@ -14,13 +14,14 @@ type MarketplaceGamesApiResponse =
       };
 
 type GameApiResponse =
-      | GameDomainEntity
-      | {
-            games?: MarketplaceGameApiEntry | GameDomainEntity | null;
-        };
+    | GameDomainEntity
+    | {
+          games?: MarketplaceGameApiEntry | GameDomainEntity | null;
+          game?: MarketplaceGameApiEntry | GameDomainEntity | null;
+      };
 
 
-const getToken = async (): Promise<string> => {
+export const getToken = async (): Promise<string> => {
     // Získáme Keycloak instanci a token
     const keycloak = getKeycloak();
     
@@ -68,8 +69,16 @@ const normalizeGame = (entry: MarketplaceGameApiEntry | GameDomainEntity | null 
     };
 };
 
-export const getMarketplaceGames = async (): Promise<GameDomainEntity[]> => {
-    const response = await fetch(`${config.apiBaseUrl}/games`);
+const parseGamesResponse = (data: MarketplaceGamesApiResponse): GameDomainEntity[] => {
+    const maybeGamesArray: (MarketplaceGameApiEntry | GameDomainEntity | null)[] = Array.isArray(data) ? data : data.games ?? [];
+
+    return maybeGamesArray
+        .map((item) => normalizeGame(item))
+        .filter((game): game is GameDomainEntity => Boolean(game));
+};
+
+const fetchGames = async (init?: RequestInit): Promise<GameDomainEntity[]> => {
+    const response = await fetch(`${config.apiBaseUrl}/games`, init);
 
     if (!response.ok) {
         throw new Error("Failed to fetch games.");
@@ -77,22 +86,28 @@ export const getMarketplaceGames = async (): Promise<GameDomainEntity[]> => {
 
     const data: MarketplaceGamesApiResponse = await response.json();
 
-    const maybeGamesArray: (MarketplaceGameApiEntry | GameDomainEntity | null)[] = Array.isArray(data) ? data : data.games ?? [];
+    return parseGamesResponse(data);
+};
 
-    const normalized = maybeGamesArray
-        .map((item) => normalizeGame(item))
-        .filter((game): game is GameDomainEntity => Boolean(game));
+export const getMarketplaceGames = async (): Promise<GameDomainEntity[]> => fetchGames();
 
-    return normalized;
+export const getMyGames = async (): Promise<GameDomainEntity[]> => {
+    const token = await getToken();
+
+    return fetchGames({
+        headers: {
+            Authorization: `Bearer ${token}`,
+        },
+    });
 };
 
 export const getMarketplaceGame = async (uuid: string): Promise<GameDomainEntity> => {
+    const token = await getToken().catch(() => null);
+    const headers: HeadersInit | undefined = token ? { Authorization: `Bearer ${token}` } : undefined;
 
     const response = await fetch(`${config.apiBaseUrl}/games/${uuid}`, {
         method: "GET",
-        headers: {
-            "Authorization": `Bearer ${getToken}`,
-        },
+        headers,
     });
 
     if (!response.ok) {
@@ -103,19 +118,53 @@ export const getMarketplaceGame = async (uuid: string): Promise<GameDomainEntity
     }
 
     const data: GameApiResponse = await response.json();
+    console.debug("[getMarketplaceGame] raw response", data);
 
     // Extrahujeme game data z GameApiResponse
     // Může být buď GameDomainEntity přímo, nebo wrapped v { games: ... }
     const gameData: MarketplaceGameApiEntry | GameDomainEntity | null | undefined = 
         "gameId" in data 
             ? data  // Je to přímo GameDomainEntity
-            : data.games ?? null;  // Je to wrapped objekt, extrahujeme games
+            : data.game ?? data.games ?? null;  // Preferujeme single game, fallback na games wrapper
 
     // Normalizujeme data
-    const normalized = normalizeGame(gameData);
+    const normalized =
+        normalizeGame(gameData) ??
+        // fallback: try direct game key if previous parse failed
+        normalizeGame("gameId" in data ? data : (data as any)?.game ?? (data as any)?.games ?? null);
 
     if (!normalized) {
         throw new Error(`Failed to normalize game data for id ${uuid}`);
+    }
+
+    return normalized;
+};
+
+export const changeGameState = async (params: { gameId: string; isPublished: boolean; isPublic: boolean }): Promise<GameDomainEntity> => {
+    const token = await getToken();
+    const query = new URLSearchParams({
+        isPublished: String(params.isPublished),
+        isPublic: String(params.isPublic),
+    }).toString();
+
+    const response = await fetch(`${config.apiBaseUrl}/games/${params.gameId}?${query}`, {
+        method: "PATCH",
+        headers: {
+            Authorization: `Bearer ${token}`,
+        },
+    });
+
+    if (!response.ok) {
+        const errorText = await response.text().catch(() => "");
+        throw new Error(`Failed to change game state: ${response.status} ${response.statusText}. ${errorText}`.trim());
+    }
+
+    const data: GameApiResponse = await response.json();
+    console.debug("[changeGameState] raw response", data);
+    const normalized = normalizeGame("gameId" in data ? data : data.game ?? data.games ?? null);
+
+    if (!normalized) {
+        throw new Error(`Failed to normalize game data for id ${params.gameId}`);
     }
 
     return normalized;

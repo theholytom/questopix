@@ -21,6 +21,8 @@ interface EditorHeaderProps {
   description?: string;
   image?: string;
   expectedDuration?: string;
+  mentalDifficulty?: number | null;
+  physicalDifficulty?: number | null;
   onSave: (patch: Partial<GameDomainEntity>) => void;
   onSubmit: () => void;
 }
@@ -30,6 +32,8 @@ export const EditorHeader = ({
   description,
   image,
   expectedDuration,
+  mentalDifficulty,
+  physicalDifficulty,
   onSave,
   onSubmit,
 }: EditorHeaderProps) => {
@@ -40,7 +44,24 @@ export const EditorHeader = ({
   const [draftDuration, setDraftDuration] = useState<string>(
     expectedDuration ?? ""
   );
+  const [draftMentalDifficulty, setDraftMentalDifficulty] = useState<string>(
+    mentalDifficulty != null ? String(mentalDifficulty) : ""
+  );
+  const [draftPhysicalDifficulty, setDraftPhysicalDifficulty] = useState<string>(
+    physicalDifficulty != null ? String(physicalDifficulty) : ""
+  );
   const [fileModified, setFileModified] = useState<boolean>(false);
+
+  const parseDifficultyValue = (value: string): number | null => {
+    const normalized = value?.trim();
+    if (!normalized) return null;
+
+    const parsed = Number(normalized);
+    if (Number.isNaN(parsed)) return null;
+
+    const clamped = Math.min(10, Math.max(1, Math.round(parsed)));
+    return clamped;
+  };
 
   useEffect(() => {
     if (image && image.trim() !== "") {
@@ -80,6 +101,8 @@ export const EditorHeader = ({
       description: draftDesc,
       coverImage: draftImageBase64,
       expectedDuration: draftDuration === "" ? null : draftDuration,
+      mentalDifficulty: parseDifficultyValue(draftMentalDifficulty),
+      physicalDifficulty: parseDifficultyValue(draftPhysicalDifficulty),
     });
     setFileModified(false);
   };
@@ -203,6 +226,34 @@ export const EditorHeader = ({
                       className="border-0 bg-background-tertiary"
                       defaultValue={draftDuration ?? ""}
                       onChange={(e) => setDraftDuration(e.target.value)}
+                    />
+                  </div>
+                  <div className="grid gap-3">
+                    <Label htmlFor="mental-difficulty">Mentalni obtiznost (1-10)</Label>
+                    <Input
+                      type="number"
+                      id="mental-difficulty"
+                      placeholder="1-10"
+                      className="border-0 bg-background-tertiary"
+                      min={1}
+                      max={10}
+                      step={1}
+                      defaultValue={draftMentalDifficulty}
+                      onChange={(e) => setDraftMentalDifficulty(e.target.value)}
+                    />
+                  </div>
+                  <div className="grid gap-3">
+                    <Label htmlFor="physical-difficulty">Fyzicka obtiznost (1-10)</Label>
+                    <Input
+                      type="number"
+                      id="physical-difficulty"
+                      placeholder="1-10"
+                      className="border-0 bg-background-tertiary"
+                      min={1}
+                      max={10}
+                      step={1}
+                      defaultValue={draftPhysicalDifficulty}
+                      onChange={(e) => setDraftPhysicalDifficulty(e.target.value)}
                     />
                   </div>
                 </div>

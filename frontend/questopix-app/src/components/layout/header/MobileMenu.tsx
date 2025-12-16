@@ -13,7 +13,10 @@ export const MobileMenu: React.FC<MobileMenuProps> = ({ onClose }) => {
   return (
     <div className="md:hidden mt-4 pb-4 space-y-4">
       {auth?.isAuthenticated ? (
-        <Link to={PathConstants.LOGOUT} className="block text-white hover:text-teal-400 transition-colors" onClick={onClose}>Odhlásit se</Link>
+        <>
+          <Link to={PathConstants.MY_GAMES} className="block text-white hover:text-teal-400 transition-colors" onClick={onClose}>Moje hry</Link>
+          <Link to={PathConstants.LOGOUT} className="block text-white hover:text-teal-400 transition-colors" onClick={onClose}>Odhlásit se</Link>
+        </>
       ) : (
         <>
           <Link to={PathConstants.LOGIN} className="block text-white hover:text-teal-400 transition-colors" onClick={onClose}>Přihlásit se</Link>

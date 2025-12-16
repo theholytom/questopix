@@ -9,7 +9,10 @@ export const NavLinks: React.FC = () => {
   return (
     <div className="hidden md:flex items-center gap-6">
       {auth?.isAuthenticated ? (
-        <Link to={PathConstants.LOGOUT} className="text-white hover:text-teal-400 transition-colors">Odhlásit se</Link>
+        <>
+          <Link to={PathConstants.MY_GAMES} className="bg-teal-500 hover:bg-teal-600 text-white px-6 py-2 rounded-lg transition-colors">Moje hry</Link>
+          <Link to={PathConstants.LOGOUT} className="text-white hover:text-teal-400 transition-colors">Odhlásit se</Link>
+        </>
       ) : (
         <>
           <Link to={PathConstants.LOGIN} className="text-white hover:text-teal-400 transition-colors">Přihlásit se</Link>
