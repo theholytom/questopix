@@ -1,7 +1,3 @@
-Here's a comprehensive README file based on your project's structure and dependencies.
-
------
-
 # 🚀 Questopix Frontend Application
 
 Welcome to the Questopix frontend\! This project is a modern web application built with React, Vite, and TypeScript, featuring a robust routing and data-fetching setup.
@@ -41,13 +37,26 @@ Follow these steps to get the development environment running on your local mach
     cd questopix-app
     ```
 
-2.  **Install dependencies:**
+2.  **Configure environment variables:**
+    Create a `.env.local` file from the example:
+
+    ```bash
+    cp .env.local.example .env.local
+    ```
+
+    The `.env.local` file contains configuration for:
+    - **Keycloak Authentication** (`VITE_AUTH_AUTHORITY_CLIENT_ID`, `VITE_AUTH_AUTHORITY_URL`)
+    - **Backend API** (`VITE_API_BASE_URL`)
+
+    Default values are set for local development with Docker backend.
+
+3.  **Install dependencies:**
 
     ```bash
     npm install
     ```
 
-3.  **Run the development server:**
+4.  **Run the development server:**
 
     ```bash
     npm run dev
