@@ -47,7 +47,7 @@ public class GameServiceImpl implements GameService {
         UserInfo userInfo = jwtDecoder.extractUserInfoFromJWT(gameDomainRequest.getAuthorization());
         GameDomainEntity gameToSave = gameDomainRequest.getGame();
         checkStageOrders(gameToSave.getStages());
-        checkActionOrders(gameToSave.getStages());
+//        checkActionOrders(gameToSave.getStages()); // FE is using the action order for other purpose and therefore actions do not have unique order
 
         String gameEncodedImage = gameToSave.getCoverImage();
         List<String> stageEncodedImages = getStageEncodedImages(gameToSave);
