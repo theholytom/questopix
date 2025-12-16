@@ -11,5 +11,5 @@ export const useGame = (gameId: string) =>
         queryKey: GAME_QUERY_KEY(gameId),
         queryFn: () => getMarketplaceGame(gameId),
         enabled: !!gameId, // Spustí se pouze pokud gameId existuje
-        staleTime: 1000 * 60 * 5, // 5 minutes
+        staleTime: 1000 * 5, // 5 seconds
     });
