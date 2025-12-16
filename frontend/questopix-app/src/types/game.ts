@@ -1,22 +1,43 @@
+export const STAGE_TYPES = ["FIND_PLACE", "MISSION", "QUIZ"] as const;
+export type StageType = (typeof STAGE_TYPES)[number];
+
+export const ACTION_TYPES = ["TEXT",
+    "IMAGE",
+    "BUTTON",
+    "QUESTION",
+    "MULTICHOICE",
+    "TAKE_PICTURE",
+    "DISTANCE"
+] as const;
+export type ActionType = (typeof STAGE_TYPES)[number];
+
 export type ActionDomainEntity = {
-    actionId: number;
+    actionId: number | null;
     content: string;
     scoreChange: number | null;
-    actionType: string;
+    actionType: ActionType | null;
     order: number | null;
 };
 
 export type LocationDomainEntity = {
-    // Placeholder until backend shape is finalized
-    [key: string]: unknown;
+    locationId: number | null;
+    description: string;
+    coordinates: CoordinateDomainEntity[];
 };
 
+export type CoordinateDomainEntity = {
+    coordId: number| null;
+    latitude: number;
+    longitude: number;
+}
+
 export type StageDomainEntity = {
-    stageId: number;
+    stageId: number | null;
+    clientId?: string
     name: string;
     description: string;
     image: string | null;
-    stageType: string;
+    stageType: StageType | null;
     order: number | null;
     actions: ActionDomainEntity[];
     location: LocationDomainEntity | null;
