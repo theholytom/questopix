@@ -9,7 +9,7 @@ export const ACTION_TYPES = ["TEXT",
     "TAKE_PICTURE",
     "DISTANCE"
 ] as const;
-export type ActionType = (typeof ACTION_TYPES)[number];
+export type ActionType = (typeof STAGE_TYPES)[number];
 
 export type ActionDomainEntity = {
     actionId: number | null;

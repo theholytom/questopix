@@ -147,14 +147,6 @@ const Editor = ({ gameEntity }: EditorProps) => {
     }
   };
 
-  const handleClear = () => {
-    // Smazat z localStorage
-    localStorage.removeItem(storageKey);
-    // Reset stavu na prázdnou hru
-    setGameDraft(createEmptyGame());
-    console.log("Editor byl vymazán");
-  };
-
   return (
     <div className="w-full h-full bg-gradient-to-b from-background-secondary to-background-primary flex flex-col">
       <Container>
@@ -167,7 +159,6 @@ const Editor = ({ gameEntity }: EditorProps) => {
           physicalDifficulty={gameDraft.physicalDifficulty ?? null}
           onSave={(patch) => handleGamePatch(patch)}
           onSubmit={handleSubmit}
-          onClear={handleClear}
         />
         {(gameDraft.stages ?? []).map((stage, index) => (
           <Stage

@@ -44,16 +44,16 @@ export const Stage = ({
 
     const defaultActions =
       nextType === "FIND_PLACE"
-        ? [createEmptyAction("DISTANCE" as ActionType)]
+        ? [createEmptyAction("DISTANCE" as StageType)]
         : nextType === "QUIZ"
         ? [
-            createEmptyAction("MULTICHOICE" as ActionType),
-            createEmptyAction("MULTICHOICE" as ActionType),
-            createEmptyAction("MULTICHOICE" as ActionType),
-            createEmptyAction("MULTICHOICE" as ActionType),
+            createEmptyAction("MULTICHOICE" as StageType),
+            createEmptyAction("MULTICHOICE" as StageType),
+            createEmptyAction("MULTICHOICE" as StageType),
+            createEmptyAction("MULTICHOICE" as StageType),
           ]
         : nextType === "MISSION"
-        ? [createEmptyAction("TEXT" as ActionType)]
+        ? [createEmptyAction("TEXT" as StageType)]
         : [];
 
     const nextActions =

@@ -1,4 +1,4 @@
-import { Edit, Save, Trash2 } from "lucide-react";
+import { Edit, Save } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
 import {
   Dialog,
@@ -25,7 +25,6 @@ interface EditorHeaderProps {
   physicalDifficulty?: number | null;
   onSave: (patch: Partial<GameDomainEntity>) => void;
   onSubmit: () => void;
-  onClear: () => void;
 }
 
 export const EditorHeader = ({
@@ -37,7 +36,6 @@ export const EditorHeader = ({
   physicalDifficulty,
   onSave,
   onSubmit,
-  onClear,
 }: EditorHeaderProps) => {
   const [draftName, setDraftName] = useState(name);
   const [draftDesc, setDraftDesc] = useState(description);
@@ -282,23 +280,13 @@ export const EditorHeader = ({
           </Dialog>
         </div>
 
-        <div className="flex gap-3">
-          <button
-            onClick={onClear}
-            className="inline-flex items-center justify-center gap-3 bg-red-500 hover:bg-red-600 text-white px-6 md:px-8 py-3 md:py-4 rounded-lg font-medium transition-colors"
-          >
-            <Trash2 />
-            Vymazat
-          </button>
-
-          <button
-            onClick={onSubmit}
-            className="inline-flex items-center justify-center gap-3 bg-teal-500 hover:bg-teal-600 text-white px-6 md:px-8 py-3 md:py-4 rounded-lg font-medium transition-colors"
-          >
-            <Save />
-            Uložit hru
-          </button>
-        </div>
+        <button
+          onClick={onSubmit}
+          className="inline-flex items-center justify-center gap-3 bg-teal-500 hover:bg-teal-600 text-white px-6 md:px-8 py-3 md:py-4 rounded-lg font-medium transition-colors"
+        >
+          <Save />
+          Uložit hru
+        </button>
       </div>
       <hr className="border-t border-background-tertiary" />
     </div>
