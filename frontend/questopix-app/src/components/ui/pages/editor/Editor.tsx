@@ -5,7 +5,6 @@ import { EditorHeader } from "./EditorHeader";
 import { Stage } from "./Stage";
 import { saveGame } from "src/lib/api/games";
 import { useNavigate } from "@tanstack/react-router";
-import { Pages } from "src/routes/Pages";
 import PathConstants from "src/routes/PathConstants";
 
 const createEmptyStage = (order: number): StageDomainEntity => ({
