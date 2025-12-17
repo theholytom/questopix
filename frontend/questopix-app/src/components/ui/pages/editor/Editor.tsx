@@ -117,15 +117,17 @@ const Editor = ({ gameEntity }: EditorProps) => {
       const savedGame = await saveGame(gameDraft);
       console.log("Hra úspěšně uložena:", savedGame);
 
-      // Možná také aktualizovat localStorage s novým gameId
-      if (savedGame.gameId) {
-        const newStorageKey = savedGame.gameId;
-        localStorage.setItem(newStorageKey, JSON.stringify(savedGame));
-        // Smazat starý draft, pokud existoval
-        if (storageKey !== newStorageKey) {
-          localStorage.removeItem(storageKey);
-        }
-      }
+      // // Možná také aktualizovat localStorage s novým gameId
+      // if (savedGame.gameId) {
+      //   const newStorageKey = savedGame.gameId;
+      //   localStorage.setItem(newStorageKey, JSON.stringify(savedGame));
+      //   // Smazat starý draft, pokud existoval
+      //   if (storageKey !== newStorageKey) {
+      //     localStorage.removeItem(storageKey);
+      //   }
+      // }
+
+      localStorage.removeItem(storageKey);
 
       navigate({
         to: PathConstants.MY_GAMES
