@@ -97,11 +97,11 @@ export const EditorHeader = ({
   const handleConfirm = async () => {
     const base64 = await fileToBase64Convertor(imageFile);
     setDraftImageBase64(base64 ?? "")
-    console.log("délka stringu: " + draftImageBase64.length)
+    // console.log("délka stringu: " + base64?.length)
     onSave({
       name: draftName,
       description: draftDesc,
-      coverImage: draftImageBase64,
+      coverImage: base64,
       expectedDuration: draftDuration === "" ? null : draftDuration,
       mentalDifficulty: parseDifficultyValue(draftMentalDifficulty),
       physicalDifficulty: parseDifficultyValue(draftPhysicalDifficulty),
@@ -111,11 +111,12 @@ export const EditorHeader = ({
 
   const handleImageFileUpdate = (files: FileList | null) => {
     if (!files || files.length === 0) {
+      // console.log("returning from image handler")
       return;
     }
 
     const file = files[0];
-
+    // console.log("FileName: " + file.name)
     setImageFile(file);
     setFileModified(true);
   };
