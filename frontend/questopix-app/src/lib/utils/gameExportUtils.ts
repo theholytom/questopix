@@ -283,11 +283,36 @@ const sanitizeTaskName = (name: string): string => {
 /**
  * Generates a .zip file containing the game export with info.json and game.js
  */
-export const generateGameZip = async (game: GameDomainEntity): Promise<Blob> => {
+export const generateGameZip = async (game: GameDomainEntity, coverImage: string): Promise<Blob> => {
     const zip = new JSZip();
 
     // Generate info.json
     const infoJson = gameToInfoJson(game);
+
+    // Add cover image if provided
+    let coverFilename: string | undefined;
+    if (coverImage && coverImage.trim()) {
+        try {
+            // Extract the data URL (format: "data:image/png;base64,...")
+            const dataUrlMatch = coverImage.match(/data:image\/(\w+);base64,(.+)/);
+            if (dataUrlMatch) {
+                const imageFormat = dataUrlMatch[1]; // e.g., "png", "jpeg", "jpg"
+                const base64Data = dataUrlMatch[2];
+
+                // Determine filename based on format
+                coverFilename = `cover.${imageFormat}`;
+
+                // Add the image to the zip
+                zip.file(coverFilename, base64Data, { base64: true });
+
+                // Update info.json to reference the cover image
+                infoJson.coverPhoto = coverFilename;
+            }
+        } catch (error) {
+            console.error("Error processing cover image:", error);
+        }
+    }
+
     zip.file("info.json", JSON.stringify(infoJson, null, 2));
 
     // Generate game.js
@@ -313,8 +338,8 @@ const sanitizeFilename = (filename: string): string => {
 /**
  * Triggers a download of the game as a .zip file
  */
-export const downloadGameZip = async (game: GameDomainEntity): Promise<void> => {
-    const blob = await generateGameZip(game);
+export const downloadGameZip = async (game: GameDomainEntity, coverImage: string): Promise<void> => {
+    const blob = await generateGameZip(game, coverImage);
 
     // Create a download link
     const url = URL.createObjectURL(blob);
