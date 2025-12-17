@@ -185,7 +185,7 @@ const generateActionCode = (action: ActionDomainEntity, _stageIndex: number, _to
     const scoreChange = action.scoreChange || 0;
     let code = "";
 
-    switch (action.actionType) {
+    switch (action.actionType as string) {
         case "TEXT":
             code += `        text("${escapeJs(content)}");\n`;
             break;
