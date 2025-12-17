@@ -22,7 +22,7 @@ const EditGamePage = () => {
   const localDraft = checkLocalStorage()
 
   if (localDraft !== null && localDraft !== undefined) {
-    console.debug("Loaded game from local storage")
+    // console.debug("Loaded game from local storage")
     return (
       <div>
         <Editor gameEntity={localDraft}/>
@@ -31,7 +31,7 @@ const EditGamePage = () => {
   } else {
     const { data: fetchedGame, isLoading, isError, error } = useGame(gameId);
 
-    console.debug("fetching game")
+    // console.debug("fetching game")
 
     if (isLoading) {
         return (
