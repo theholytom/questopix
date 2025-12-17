@@ -39,7 +39,6 @@ export const EditorHeader = ({
 }: EditorHeaderProps) => {
   const [draftName, setDraftName] = useState(name);
   const [draftDesc, setDraftDesc] = useState(description);
-  const [draftImageBase64, setDraftImageBase64] = useState<string>(image ?? "");
   const [imageFile, setImageFile] = useState<File>();
   const [draftDuration, setDraftDuration] = useState<string>(
     expectedDuration ?? ""
@@ -94,12 +93,13 @@ export const EditorHeader = ({
     };
   }, [fileUrl]);
 
-  const handleConfirm = () => {
-    fileToBase64Convertor(imageFile);
+  const handleConfirm = async () => {
+    const base64 = await fileToBase64Convertor(imageFile);
+    // console.log("délka stringu: " + base64?.length)
     onSave({
       name: draftName,
       description: draftDesc,
-      coverImage: draftImageBase64,
+      coverImage: base64,
       expectedDuration: draftDuration === "" ? null : draftDuration,
       mentalDifficulty: parseDifficultyValue(draftMentalDifficulty),
       physicalDifficulty: parseDifficultyValue(draftPhysicalDifficulty),
@@ -109,31 +109,33 @@ export const EditorHeader = ({
 
   const handleImageFileUpdate = (files: FileList | null) => {
     if (!files || files.length === 0) {
+      // console.log("returning from image handler")
       return;
     }
 
     const file = files[0];
-
+    // console.log("FileName: " + file.name)
     setImageFile(file);
     setFileModified(true);
   };
 
-  const fileToBase64Convertor = (file: File | undefined) => {
-    if (!file) return;
-    const reader = new FileReader();
-
-    reader.onload = (e) => {
-      const base64String = e.target?.result as string;
-      // base64String obsahuje "data:image/png;base64,..." nebo "data:image/jpeg;base64,..."
-      setDraftImageBase64(base64String);
-    };
-
-    reader.onerror = (error) => {
-      console.error("Chyba při čtení souboru:", error);
-    };
-
-    // Spustí asynchronní čtení souboru jako data URL (base64)
-    reader.readAsDataURL(file);
+  const fileToBase64Convertor = async (file: File | undefined): Promise<string | undefined> => {
+    if (!file) return undefined;
+    return new Promise((resolve, reject) => {
+      const reader = new FileReader();
+  
+      reader.onload = (e) => {
+        const base64String = e.target?.result as string;
+        resolve(base64String);
+      };
+  
+      reader.onerror = (error) => {
+        console.error("Chyba při čtení souboru:", error);
+        reject(error);
+      };
+  
+      reader.readAsDataURL(file);
+    });
   };
 
   return (

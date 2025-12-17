@@ -131,7 +131,7 @@ public class GameServiceImpl implements GameService {
             throw new AccessDeniedException("You do not have permission to update this game.");
         }
         checkStageOrders(gameToUpdate.getStages());
-        checkActionOrders(gameToUpdate.getStages());
+        //        checkActionOrders(gameToSave.getStages()); // FE is using the action order for other purpose and therefore actions do not have unique order
 
         String gameEncodedImage = gameToUpdate.getCoverImage();
         List<String> stageEncodedImages = getStageEncodedImages(gameToUpdate);
