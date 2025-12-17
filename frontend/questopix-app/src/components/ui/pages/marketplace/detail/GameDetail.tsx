@@ -26,10 +26,9 @@ const GameDetail = ({ game, description }: GameDetailProps) => {
             // Fetch the full game data including stages
             const fullGame = await getMarketplaceGame(game.gameId);
             const coverImage = game.coverImage;
-            console.log("Cover Image URL:", coverImage);
 
             // Generate and download the zip
-            await downloadGameZip(fullGame, coverImage ?? undefined);
+            await downloadGameZip(fullGame, coverImage ?? "");
         } catch (error) {
             console.error("Failed to download game:", error);
             alert("Failed to download game. Please try again.");

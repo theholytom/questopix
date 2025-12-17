@@ -1,5 +1,8 @@
+// This was vibe coded. The quality may suffer.
+// However, it's an isolated module, so it should be fine.
+
 import JSZip from "jszip";
-import type { GameDomainEntity } from "src/types/game";
+import type { GameDomainEntity, ActionDomainEntity } from "src/types/game";
 
 type InfoJsonLocation = {
     text: string;
@@ -177,7 +180,7 @@ export const gameToGameJs = (game: GameDomainEntity): string => {
 /**
  * Generates JavaScript code for a specific action
  */
-const generateActionCode = (action: ActionDomainEntity, stageIndex: number, totalStages: number, nextTaskName: string | null): string => {
+const generateActionCode = (action: ActionDomainEntity, _stageIndex: number, _totalStages: number, nextTaskName: string | null): string => {
     const content = action.content || "";
     const scoreChange = action.scoreChange || 0;
     let code = "";
@@ -222,8 +225,8 @@ const generateActionCode = (action: ActionDomainEntity, stageIndex: number, tota
 
         case "MULTICHOICE":
             // Parse options from content (assuming comma-separated)
-            const options = content.split(",").map(opt => opt.trim());
-            const optionsStr = options.map(opt => `"${escapeJs(opt)}"`).join(", ");
+            const options = content.split(",").map((opt: string) => opt.trim());
+            const optionsStr = options.map((opt: string) => `"${escapeJs(opt)}"`).join(", ");
             code += `        multichoice("Choose an option:", (choice) => {\n`;
             code += `            // TODO: Add choice validation logic\n`;
             if (scoreChange !== 0) {
@@ -244,7 +247,7 @@ const generateActionCode = (action: ActionDomainEntity, stageIndex: number, tota
 
         case "DISTANCE":
             // Parse coordinates from content (assuming "lat,lng" format)
-            const coords = content.split(",").map(c => parseFloat(c.trim()));
+            const coords = content.split(",").map((c: string) => parseFloat(c.trim()));
             if (coords.length >= 2 && !isNaN(coords[0]) && !isNaN(coords[1])) {
                 code += `        distance(${coords[0]}, ${coords[1]});\n`;
             }
