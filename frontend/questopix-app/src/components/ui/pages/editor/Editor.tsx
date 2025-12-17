@@ -4,6 +4,9 @@ import { Container } from "../../Container";
 import { EditorHeader } from "./EditorHeader";
 import { Stage } from "./Stage";
 import { saveGame } from "src/lib/api/games";
+import { useNavigate } from "@tanstack/react-router";
+import { Pages } from "src/routes/Pages";
+import PathConstants from "src/routes/PathConstants";
 
 const createEmptyStage = (order: number): StageDomainEntity => ({
   stageId: null,
@@ -52,6 +55,8 @@ const Editor = ({ gameEntity }: EditorProps) => {
     }
     return gameEntity ?? createEmptyGame();
   });
+
+  const navigate = useNavigate();
 
   // když se změní gameEntity (např. po fetchnutí), nahradit draft
   useEffect(() => {
@@ -112,9 +117,6 @@ const Editor = ({ gameEntity }: EditorProps) => {
       const savedGame = await saveGame(gameDraft);
       console.log("Hra úspěšně uložena:", savedGame);
 
-      // Aktualizujeme gameDraft s uloženou hrou (může obsahovat nové ID, timestamps, atd.)
-      setGameDraft(savedGame);
-
       // Možná také aktualizovat localStorage s novým gameId
       if (savedGame.gameId) {
         const newStorageKey = savedGame.gameId;
@@ -124,6 +126,12 @@ const Editor = ({ gameEntity }: EditorProps) => {
           localStorage.removeItem(storageKey);
         }
       }
+
+      navigate({
+        to: PathConstants.MY_GAMES
+      })
+
+      alert("INFO: Hra byla úspěšně uložena.")
 
       // Zde můžete přidat toast notifikaci nebo redirect
       // např. navigate(`/games/${savedGame.gameId}`);
@@ -136,8 +144,6 @@ const Editor = ({ gameEntity }: EditorProps) => {
         }`
       );
     }
-
-    alert("INFO: Hra byla úspěšně uložena.")
   };
 
   return (
