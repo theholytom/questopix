@@ -39,7 +39,6 @@ export const EditorHeader = ({
 }: EditorHeaderProps) => {
   const [draftName, setDraftName] = useState(name);
   const [draftDesc, setDraftDesc] = useState(description);
-  const [draftImageBase64, setDraftImageBase64] = useState<string>(image ?? "");
   const [imageFile, setImageFile] = useState<File>();
   const [draftDuration, setDraftDuration] = useState<string>(
     expectedDuration ?? ""
@@ -96,7 +95,6 @@ export const EditorHeader = ({
 
   const handleConfirm = async () => {
     const base64 = await fileToBase64Convertor(imageFile);
-    setDraftImageBase64(base64 ?? "")
     // console.log("délka stringu: " + base64?.length)
     onSave({
       name: draftName,
