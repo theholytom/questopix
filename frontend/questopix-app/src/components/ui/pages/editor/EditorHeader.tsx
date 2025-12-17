@@ -94,8 +94,10 @@ export const EditorHeader = ({
     };
   }, [fileUrl]);
 
-  const handleConfirm = () => {
-    fileToBase64Convertor(imageFile);
+  const handleConfirm = async () => {
+    const base64 = await fileToBase64Convertor(imageFile);
+    setDraftImageBase64(base64 ?? "")
+    console.log("délka stringu: " + draftImageBase64.length)
     onSave({
       name: draftName,
       description: draftDesc,
@@ -118,22 +120,23 @@ export const EditorHeader = ({
     setFileModified(true);
   };
 
-  const fileToBase64Convertor = (file: File | undefined) => {
-    if (!file) return;
-    const reader = new FileReader();
-
-    reader.onload = (e) => {
-      const base64String = e.target?.result as string;
-      // base64String obsahuje "data:image/png;base64,..." nebo "data:image/jpeg;base64,..."
-      setDraftImageBase64(base64String);
-    };
-
-    reader.onerror = (error) => {
-      console.error("Chyba při čtení souboru:", error);
-    };
-
-    // Spustí asynchronní čtení souboru jako data URL (base64)
-    reader.readAsDataURL(file);
+  const fileToBase64Convertor = async (file: File | undefined): Promise<string | undefined> => {
+    if (!file) return undefined;
+    return new Promise((resolve, reject) => {
+      const reader = new FileReader();
+  
+      reader.onload = (e) => {
+        const base64String = e.target?.result as string;
+        resolve(base64String);
+      };
+  
+      reader.onerror = (error) => {
+        console.error("Chyba při čtení souboru:", error);
+        reject(error);
+      };
+  
+      reader.readAsDataURL(file);
+    });
   };
 
   return (
